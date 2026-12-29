@@ -1,0 +1,1 @@
+{ "name": "ClaimQuest", "short_name": "ClaimQuest", "start_url": "./", "display": "standalone", "background_color": "#FFF9EF", "theme_color": "#FFF9EF", "icons": [{ "src": "./ikon.png", "sizes": "512x512", "type": "image/png" }] }
