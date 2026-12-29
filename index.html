@@ -2,161 +2,277 @@
 <html lang="ms">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF9EF">
 <title>Borang Tuntutan Elaun Perjalanan WP1.4</title>
 <style>
-  body { font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.5; margin: 16px; color: #000; background: #fff; }
-  h2, h3 { margin: 4px 0; text-align: center; }
+  :root {
+    --krim: #fff9ef; --navy: #101630; --biru-tua: #18235a; --kuning: #ffda32; --mint: #b8f6dc;
+    --biru: #b9ccff; --coral: #ffbdb8; --putih: #fffdf9; --lembut: #525a78; --ralat: #b3121f;
+    --garis: 2px solid var(--navy); --bayang: 0 4px 0 var(--navy); --r: 14px;
+  }
+  * { box-sizing: border-box; }
+  body { background: var(--krim); color: var(--navy); margin: 0; padding: 16px 16px 120px; font: 500 15px/1.5 "Figtree Variable", system-ui, Arial, sans-serif; }
+  h1, h2, h3, p { margin: 0; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid #2f6fdb; outline-offset: 2px; }
+
+  /* Pengepala ala ClaimQuest */
+  .atas { max-width: 1180px; margin: 0 auto 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: space-between; }
+  .logo { font-weight: 800; font-size: 26px; letter-spacing: -.02em; }
+  .logo i { font-style: normal; color: var(--navy); }
+  .logo u { text-decoration: none; background: var(--kuning); padding: 0 6px; border: var(--garis); border-radius: 8px; }
+  .tajuk { max-width: 1180px; margin: 0 auto 16px; }
+  .tajuk h1 { font-size: clamp(1.3rem, 1rem + 1.4vw, 2rem); font-weight: 850; line-height: 1.15; }
+  .tajuk p { color: var(--lembut); margin-top: 4px; }
+
+  /* Kad bahagian */
+  main { max-width: 1180px; margin: 0 auto; display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+  section.kad { background: var(--putih); border: var(--garis); border-radius: var(--r); box-shadow: var(--bayang); padding: 14px; min-width: 0; }
+  section.kad > h2 { font-size: 1.1rem; font-weight: 800; margin-bottom: 10px; }
+  .nota { color: var(--lembut); font-size: 13px; margin-top: 8px; }
   .wrap { overflow-x: auto; }
-  table { border-collapse: collapse; width: 100%; margin-bottom: 8px; }
-  td, th { border: 1px solid #000; padding: 4px 6px; vertical-align: top; }
-  th { background: #eee; text-align: left; }
-  input, select, textarea { font: inherit; font-size: 16px; border: 1px solid #767676; border-radius: 3px; padding: 6px; min-height: 36px; box-sizing: border-box; width: 100%; background: #fff; }
+
+  /* Jadual */
+  table { border-collapse: separate; border-spacing: 0; width: 100%; border: var(--garis); border-radius: 10px; overflow: hidden; background: var(--putih); }
+  td, th { border-bottom: 1px solid #d8d6e0; padding: 8px 8px; vertical-align: top; text-align: left; }
+  tr:last-child > td { border-bottom: 0; }
+  th { background: var(--biru); font-weight: 800; font-size: 13px; border-bottom: var(--garis); }
+  .r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tot td { font-weight: 800; background: #f3efe4; }
+  .auto { background: var(--mint); font-weight: 800; }
+  .tab-kecil { display: none; }
+
+  /* Medan */
+  input, select, textarea { width: 100%; min-height: 48px; padding: 10px 12px; border: 2px solid var(--navy); border-radius: 10px; background: #fff; font-size: 16px; }
+  textarea { min-height: 64px; resize: vertical; }
   input.num { text-align: right; }
-  :focus-visible { outline: 3px solid #1E40AF; outline-offset: 2px; }
-  .r { text-align: right; }
-  .tot { font-weight: bold; }
-  .auto { background: #eef6ff; }
-  .nota { font-size: 12px; color: #444; margin: 4px 0 10px; }
-  .bar { margin: 10px 0; }
-  .bar button, .btn-x { min-height: 44px; min-width: 44px; padding: 8px 14px; margin: 0 6px 6px 0; cursor: pointer; font: inherit; border: 1px solid #1E40AF; background: #fff; color: #1E3A8A; border-radius: 4px; }
-  .bar button:hover, .btn-x:hover { background: #EFF6FF; }
-  .semak { border: 2px solid #DC2626; background: #FEF2F2; color: #7F1D1D; padding: 8px; margin: 8px 0; display: none; }
+  .medan-besar { width: 100%; }
+  .kad-label { display: grid; gap: 6px; font-weight: 700; font-size: 13px; }
+
+  /* Butang */
+  .btn { min-height: 48px; min-width: 48px; padding: 10px 16px; border: var(--garis); border-radius: var(--r); background: var(--putih); box-shadow: var(--bayang); font-weight: 750; cursor: pointer; transition: transform 80ms, box-shadow 80ms; }
+  .btn:active { box-shadow: 0 1px 0 var(--navy); transform: translateY(3px); }
+  .btn.kuning { background: var(--kuning); }
+  .btn.biru { background: var(--biru); }
+  .btn.mint { background: var(--mint); }
+  .btn.navy { background: var(--biru-tua); color: #fff; }
+  .btn-x { min-height: 44px; min-width: 44px; border: var(--garis); border-radius: 10px; background: var(--coral); font-weight: 800; cursor: pointer; }
+
+  /* Bar tindakan bawah (mudah alih) */
+  .bar-bawah { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--krim); border-top: var(--garis); display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; z-index: 10; }
+  .bar-bawah .btn { flex: 1 1 130px; max-width: 220px; }
+
+  /* Semakan */
+  .semak { display: none; border: 2px solid var(--ralat); background: var(--coral); color: #5c0a12; font-weight: 700; border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; max-width: 1180px; margin-left: auto; margin-right: auto; }
   .semak.ada { display: block; }
-  .kadar label { margin-right: 14px; display: inline-block; }
-  .kadar input { width: 100px; display: inline-block; }
-  @media (max-width: 720px) { table { display: block; overflow-x: auto; } }
+
+  /* Kadar */
+  .kadar { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+
+  @media (min-width: 900px) {
+    body { padding-bottom: 24px; }
+    .bar-bawah { position: static; border: 0; background: transparent; padding: 0; justify-content: flex-start; margin-bottom: 16px; max-width: 1180px; margin-left: auto; margin-right: auto; }
+    .bar-bawah .btn { flex: 0 0 auto; max-width: none; }
+  }
+  @media (max-width: 720px) {
+    table { display: block; overflow-x: auto; }
+    th, td { font-size: 14px; }
+  }
+
   @media print {
-    .noprint { display: none !important; }
-    input, select, textarea { border: none; background: transparent !important; padding: 0; }
-    body { margin: 8mm; }
+    body { background: #fff; color: #000; padding: 0; margin: 8mm; font-size: 11pt; }
+    .noprint, .bar-bawah, .semak, .atas, .tajuk .nota-ui { display: none !important; }
+    section.kad { box-shadow: none; border: 1px solid #000; background: #fff; padding: 6px; }
+    table { border: 1px solid #000; }
+    th { background: #eee !important; }
+    .auto, .tot td { background: #fff !important; }
+    input, select, textarea { border: none; background: transparent !important; padding: 0; min-height: 0; }
     tr { page-break-inside: avoid; }
   }
 </style>
 </head>
 <body>
 
-<div class="bar noprint">
-  <button onclick="tambah('pergerakan')">+ Pergerakan</button>
-  <button onclick="tambah('penginapan')">+ Penginapan</button>
-  <button onclick="tambah('resit')">+ Resit / imbasan</button>
-  <button onclick="tambah('tol')">+ Tol</button>
-  <button onclick="window.print()">Cetak / PDF</button>
-  <button onclick="if(confirm('Kosongkan semua?'))location.reload()">Kosongkan</button>
+<header class="atas">
+  <span class="logo" aria-label="ClaimQuest"><i>Claim</i><u>Quest</u></span>
+  <span class="nota">Borang WP1.4 · simpan automatik dalam pelayar ini</span>
+</header>
+
+<div class="tajuk">
+  <h1>LAMPIRAN D — Borang Tuntutan Elaun Perjalanan Dalam Negeri WP1.4</h1>
+  <p>Isi maklumat pegawai, pergerakan, penginapan dan resit. Jumlah dikira automatik.</p>
 </div>
+
 <div id="semak" class="semak noprint" role="alert" tabindex="-1"></div>
 
-<div class="kadar noprint">
-  <label>Makan penuh (RM/hari) <input class="num" id="kMakanPenuh" value="60" oninput="kira()"></label>
-  <label>Makan separuh hari (RM) <input class="num" id="kMakanSeparuh" value="30" oninput="kira()"></label>
-  <label>Penginapan (RM/malam) <input class="num" id="kInap" value="100" oninput="kira()"></label>
-  <label>Kenderaan (RM/km) <input class="num" id="kKm" value="0" oninput="kira()"></label>
+<main>
+
+<section class="kad" aria-labelledby="t-kadar">
+  <h2 id="t-kadar">Kadar tuntutan</h2>
+  <div class="kadar noprint">
+    <label class="kad-label">Makan penuh (RM/hari) <input class="num" id="kMakanPenuh" value="60" oninput="kira()"></label>
+    <label class="kad-label">Makan separuh hari (RM) <input class="num" id="kMakanSeparuh" value="30" oninput="kira()"></label>
+    <label class="kad-label">Penginapan (RM/malam) <input class="num" id="kInap" value="100" oninput="kira()"></label>
+    <label class="kad-label">Kenderaan (RM/km) <input class="num" id="kKm" value="0" oninput="kira()"></label>
+  </div>
+</section>
+
+<section class="kad" aria-labelledby="t-pegawai">
+  <h2 id="t-pegawai">Maklumat pegawai</h2>
+  <div class="wrap">
+  <table>
+    <tr><th colspan="4">MAKLUMAT PEGAWAI</th></tr>
+    <tr><td style="width:22%">Bulan tuntutan</td><td colspan="3"><input id="bulan" placeholder="cth: JUN 2026"></td></tr>
+    <tr><td style="width:22%">No. Rujukan Tuntutan</td><td colspan="3"><input id="rujukan"></td></tr>
+    <tr><td>Nama</td><td colspan="3"><input id="nama" oninput="set('namaAkuan', this.value)"></td></tr>
+    <tr><td>No. Kad Pengenalan</td><td><input id="ic"></td><td style="width:18%">No. Gaji</td><td><input id="gaji"></td></tr>
+    <tr><td>Jawatan</td><td colspan="3"><input id="jawatan"></td></tr>
+    <tr><td>Gred</td><td><input id="gred"></td><td>No. Telefon</td><td><input id="telefon"></td></tr>
+    <tr><td>Nama Bank</td><td><input id="bank"></td><td>No. Akaun Bank</td><td><input id="akaun"></td></tr>
+    <tr><td>Alamat Pejabat</td><td colspan="3"><textarea id="pejabat" rows="2"></textarea></td></tr>
+    <tr><td>Alamat Rumah</td><td colspan="3"><textarea id="rumah" rows="2"></textarea></td></tr>
+    <tr><td>Emel</td><td colspan="3"><input id="emel"></td></tr>
+    <tr><td>Kenderaan (Jenis / Model / No. Pendaftaran)</td><td colspan="3"><input id="kenderaan"></td></tr>
+  </table>
+  </div>
+</section>
+
+<section class="kad" aria-labelledby="t-pergerakan">
+  <h2 id="t-pergerakan">Kenyataan tuntutan (pergerakan)</h2>
+  <div class="wrap">
+  <table>
+    <tr><th style="width:4%">Bil.</th><th style="width:13%">Tarikh</th><th style="width:10%">Bertolak</th><th style="width:10%">Tiba</th><th>Butiran Tuntutan</th><th style="width:10%">Jarak (km)</th></tr>
+    <tbody id="pergerakan"></tbody>
+    <tr class="tot"><td colspan="5" class="r">Jumlah Jarak (km)</td><td class="r" id="jumlahKm">0.0</td></tr>
+  </table>
+  </div>
+  <div class="noprint" style="margin-top:10px"><button class="btn biru" onclick="tambah('pergerakan')">+ Tambah pergerakan</button></div>
+  <p class="nota">Pergerakan yang bertolak antara 00:00 hingga 02:59 dikira sebagai hari sebelumnya (contoh: 09/06 00:00 AM = hari 08/06).</p>
+</section>
+
+<section class="kad" aria-labelledby="t-a">
+  <h2 id="t-a">A : Kemudahan makan minum (automatik)</h2>
+  <div class="wrap">
+  <table>
+    <tr><th>Bilangan Hari Penuh</th><th>Kadar (RM)</th><th>Jumlah (RM)</th><th>Bilangan Separuh Hari</th><th>Kadar (RM)</th><th>Jumlah (RM)</th></tr>
+    <tr>
+      <td class="r auto" id="hariPenuh">0</td><td class="r" id="kPenuhTxt">60.00</td><td class="r" id="jPenuh">0.00</td>
+      <td class="r auto" id="hariSeparuh">0</td><td class="r" id="kSeparuhTxt">30.00</td><td class="r" id="jSeparuh">0.00</td>
+    </tr>
+    <tr class="tot"><td colspan="5" class="r">JUMLAH (A : KEMUDAHAN MAKAN MINUM) : RM</td><td class="r" id="jA">0.00</td></tr>
+  </table>
+  </div>
+  <p class="nota">Hari penuh = bilangan malam penginapan. Hari separuh = hari bertolak/pulang tanpa penginapan.</p>
+</section>
+
+<section class="kad" aria-labelledby="t-b">
+  <h2 id="t-b">B : Kemudahan penginapan &amp; elaun lojing</h2>
+  <div class="wrap">
+  <table>
+    <tr><th style="width:14%">Tarikh Masuk</th><th style="width:14%">Tarikh Keluar</th><th>Tempat / Alamat Lojing</th><th style="width:10%">Malam</th><th style="width:14%">Jumlah (RM)</th></tr>
+    <tbody id="penginapan"></tbody>
+    <tr class="tot"><td colspan="3" class="r">Jumlah Malam (automatik)</td><td class="r auto" id="malamTot">0</td><td class="r" id="jB">0.00</td></tr>
+  </table>
+  </div>
+  <div class="noprint" style="margin-top:10px"><button class="btn biru" onclick="tambah('penginapan')">+ Tambah penginapan</button></div>
+</section>
+
+<section class="kad" aria-labelledby="t-c">
+  <h2 id="t-c">C : Tambang pengangkutan awam (daripada resit)</h2>
+  <div class="wrap">
+  <table>
+    <tr><th>Tarikh</th><th>Butiran</th><th style="width:12%">Resit?</th><th style="width:14%">Jumlah (RM)</th><th style="width:4%"></th></tr>
+    <tbody id="cTbl"></tbody>
+    <tr class="tot"><td colspan="3" class="r">JUMLAH (C : KEMUDAHAN PENGANGKUTAN) : RM</td><td class="r" id="jC">0.00</td><td></td></tr>
+  </table>
+  </div>
+</section>
+
+<section class="kad" aria-labelledby="t-tol">
+  <h2 id="t-tol">Tol</h2>
+  <div class="wrap">
+  <table>
+    <tr><th style="width:14%">Tarikh</th><th>Plaza / Laluan</th><th style="width:12%">Resit?</th><th style="width:14%">Jumlah (RM)</th><th style="width:4%"></th></tr>
+    <tbody id="tol"></tbody>
+    <tr class="tot"><td colspan="3" class="r">JUMLAH TOL : RM</td><td class="r" id="jTol">0.00</td><td></td></tr>
+  </table>
+  </div>
+  <div class="noprint" style="margin-top:10px"><button class="btn biru" onclick="tambah('tol')">+ Tambah tol</button></div>
+</section>
+
+<section class="kad" aria-labelledby="t-mil">
+  <h2 id="t-mil">Mileage</h2>
+  <div class="wrap">
+  <table>
+    <tr><td>Jumlah jarak (km)</td><td class="r" id="mKm">0.0</td><td>Kadar (RM/km)</td><td class="r" id="mKadar">0.00</td></tr>
+    <tr class="tot"><td colspan="3" class="r">JUMLAH MILEAGE : RM</td><td class="r" id="jMil">0.00</td></tr>
+  </table>
+  </div>
+</section>
+
+<section class="kad" aria-labelledby="t-d">
+  <h2 id="t-d">D : Belanja pelbagai (daripada resit)</h2>
+  <div class="wrap">
+  <table>
+    <tr><th>Tarikh</th><th>Butiran</th><th style="width:12%">Resit?</th><th style="width:14%">Jumlah (RM)</th><th style="width:4%"></th></tr>
+    <tbody id="dTbl"></tbody>
+    <tr class="tot"><td colspan="3" class="r">JUMLAH (D : KEMUDAHAN LAIN) : RM</td><td class="r" id="jD">0.00</td><td></td></tr>
+  </table>
+  </div>
+</section>
+
+<section class="kad" aria-labelledby="t-resit">
+  <h2 id="t-resit">Imbasan resit / bukti</h2>
+  <div class="wrap">
+  <table>
+    <tr><th style="width:14%">Tarikh</th><th style="width:16%">Kategori</th><th>Kedai / Butiran</th><th style="width:14%">Jumlah (RM)</th><th style="width:22%">Fail resit</th></tr>
+    <tbody id="resitTbl"></tbody>
+  </table>
+  </div>
+  <div class="noprint" style="margin-top:10px"><button class="btn biru" onclick="tambah('resit')">+ Tambah resit</button></div>
+  <p class="nota">Resit kategori Makan hanya bukti (A dikira ikut kadar). Parking dan tambang/belanja disalur ke bahagian C atau D. OCR automatik belum disertakan, isi manual.</p>
+</section>
+
+<section class="kad" aria-labelledby="t-ringkas">
+  <h2 id="t-ringkas">Ringkasan</h2>
+  <div class="wrap">
+  <table>
+    <tr><td>A : Kemudahan makan minum</td><td class="r" id="sA">0.00</td></tr>
+    <tr><td>B : Kemudahan penginapan</td><td class="r" id="sB">0.00</td></tr>
+    <tr><td>C : Pengangkutan awam</td><td class="r" id="sC">0.00</td></tr>
+    <tr><td>D : Belanja pelbagai</td><td class="r" id="sD">0.00</td></tr>
+    <tr><td>Tol</td><td class="r" id="sTol">0.00</td></tr>
+    <tr><td>Mileage</td><td class="r" id="sMil">0.00</td></tr>
+    <tr class="tot"><td>JUMLAH KESELURUHAN TUNTUTAN : RM</td><td class="r" id="total">0.00</td></tr>
+  </table>
+  </div>
+</section>
+
+<section class="kad" aria-labelledby="t-akuan">
+  <h2 id="t-akuan">Pengakuan</h2>
+  <div class="wrap">
+  <table>
+    <tr><td colspan="2">Saya mengaku bahawa :<br>
+      (a) perjalanan pada tarikh-tarikh tersebut adalah benar dan telah dibuat atas urusan rasmi;<br>
+      (b) tuntutan ini dibuat mengikut kadar dan syarat seperti yang dinyatakan di bawah peraturan bertugas rasmi yang berkuat kuasa dan/atau peraturan berkursus yang berkuat kuasa;<br>
+      (c) perbelanjaan yang tidak disokong dengan resit telah sebenarnya dilakukan dan dibayar oleh saya;<br>
+      (d) perbelanjaan yang disokong dengan resit bukan atas nama saya telah sebenarnya dilakukan dan dibayar bagi pihak saya atas urusan rasmi dan tuntutan adalah berdasarkan kelayakan saya;<br>
+      (e) semua butiran yang dinyatakan di atas adalah benar dan saya bertanggungjawab terhadap semua maklumat yang dinyatakan; dan<br>
+      (f) sekiranya saya mengemukakan tuntutan palsu, saya boleh dikenakan tindakan di bawah seksyen 18, Akta Suruhanjaya Pencegahan Rasuah Malaysia 2009 [Akta 694] dan tindakan tatatertib di bawah Peraturan-Peraturan Pegawai Awam (Kelakuan dan Tatatertib) 1993 [P.U.(A) 395/1993].
+    </td></tr>
+    <tr><td style="width:50%">Tarikh: ____________<br><br>(Tandatangan)<br><br>(Nama Pemohon: <span id="namaAkuan"></span>)</td>
+        <td>PENGESAHAN<br>Tarikh: ____________<br><br>(Tandatangan)<br><br>(Nama)<br>(Jawatan)<br>b.p. Ketua Setiausaha / Pegawai Pengawal</td></tr>
+  </table>
+  </div>
+</section>
+
+</main>
+
+<div class="bar-bawah noprint">
+  <button class="btn biru" onclick="window.print()">Cetak / PDF</button>
+  <button class="btn" onclick="if(confirm('Kosongkan semua data tuntutan? Maklumat pegawai kekal.'))location.reload()">Kosongkan</button>
 </div>
-<br>
-
-<h3>LAMPIRAN D</h3>
-<h2>BORANG TUNTUTAN ELAUN PERJALANAN DALAM NEGERI WP1.4</h2>
-<h3>BAGI BULAN <input style="width:180px;display:inline" id="bulan" placeholder="cth: JUN 2026"></h3>
-<br>
-
-<table>
-  <tr><th colspan="4">MAKLUMAT PEGAWAI</th></tr>
-  <tr><td style="width:22%">No. Rujukan Tuntutan</td><td colspan="3"><input id="rujukan"></td></tr>
-  <tr><td>Nama</td><td colspan="3"><input id="nama" oninput="set('namaAkuan', this.value)"></td></tr>
-  <tr><td>No. Kad Pengenalan</td><td><input id="ic"></td><td style="width:18%">No. Gaji</td><td><input id="gaji"></td></tr>
-  <tr><td>Jawatan</td><td colspan="3"><input id="jawatan"></td></tr>
-  <tr><td>Gred</td><td><input id="gred"></td><td>No. Telefon</td><td><input id="telefon"></td></tr>
-  <tr><td>Nama Bank</td><td><input id="bank"></td><td>No. Akaun Bank</td><td><input id="akaun"></td></tr>
-  <tr><td>Alamat Pejabat</td><td colspan="3"><textarea id="pejabat" rows="2"></textarea></td></tr>
-  <tr><td>Alamat Rumah</td><td colspan="3"><textarea id="rumah" rows="2"></textarea></td></tr>
-  <tr><td>Emel</td><td colspan="3"><input id="emel"></td></tr>
-  <tr><td>Kenderaan (Jenis / Model / No. Pendaftaran)</td><td colspan="3"><input id="kenderaan"></td></tr>
-</table>
-
-<table>
-  <tr><th colspan="6">KENYATAAN TUNTUTAN (PERGERAKAN)</th></tr>
-  <tr><th style="width:4%">Bil.</th><th style="width:13%">Tarikh</th><th style="width:10%">Bertolak</th><th style="width:10%">Tiba</th><th>Butiran Tuntutan</th><th style="width:10%">Jarak (km)</th></tr>
-  <tbody id="pergerakan"></tbody>
-  <tr class="tot"><td colspan="5" class="r">Jumlah Jarak (km)</td><td class="r" id="jumlahKm">0.0</td></tr>
-</table>
-<p class="nota">Pergerakan yang bertolak antara 00:00 hingga 02:59 dikira sebagai hari sebelumnya (contoh: 09/06 00:00 AM = hari 08/06).</p>
-
-<table>
-  <tr><th colspan="6">A : KEMUDAHAN MAKAN MINUM (automatik)</th></tr>
-  <tr><th>Bilangan Hari Penuh</th><th>Kadar (RM)</th><th>Jumlah (RM)</th><th>Bilangan Separuh Hari</th><th>Kadar (RM)</th><th>Jumlah (RM)</th></tr>
-  <tr>
-    <td class="r auto" id="hariPenuh">0</td><td class="r" id="kPenuhTxt">60.00</td><td class="r" id="jPenuh">0.00</td>
-    <td class="r auto" id="hariSeparuh">0</td><td class="r" id="kSeparuhTxt">30.00</td><td class="r" id="jSeparuh">0.00</td>
-  </tr>
-  <tr class="tot"><td colspan="5" class="r">JUMLAH (A : KEMUDAHAN MAKAN MINUM) : RM</td><td class="r" id="jA">0.00</td></tr>
-</table>
-<p class="nota">Hari penuh = bilangan malam penginapan. Hari separuh = hari bertolak/pulang tanpa penginapan.</p>
-
-<table>
-  <tr><th colspan="5">B : KEMUDAHAN PENGINAPAN &amp; ELAUN LOJING</th></tr>
-  <tr><th style="width:14%">Tarikh Masuk</th><th style="width:14%">Tarikh Keluar</th><th>Tempat / Alamat Lojing</th><th style="width:10%">Malam</th><th style="width:14%">Jumlah (RM)</th></tr>
-  <tbody id="penginapan"></tbody>
-  <tr class="tot"><td colspan="3" class="r">Jumlah Malam (automatik)</td><td class="r auto" id="malamTot">0</td><td class="r" id="jB">0.00</td></tr>
-</table>
-
-<table>
-  <tr><th colspan="5">C : TAMBANG PENGANGKUTAN AWAM (daripada resit)</th></tr>
-  <tr><th>Tarikh</th><th>Butiran</th><th style="width:12%">Resit?</th><th style="width:14%">Jumlah (RM)</th><th style="width:4%"></th></tr>
-  <tbody id="cTbl"></tbody>
-  <tr class="tot"><td colspan="3" class="r">JUMLAH (C : KEMUDAHAN PENGANGKUTAN) : RM</td><td class="r" id="jC">0.00</td><td></td></tr>
-</table>
-
-<table>
-  <tr><th colspan="5">TOL</th></tr>
-  <tr><th style="width:14%">Tarikh</th><th>Plaza / Laluan</th><th style="width:12%">Resit?</th><th style="width:14%">Jumlah (RM)</th><th style="width:4%"></th></tr>
-  <tbody id="tol"></tbody>
-  <tr class="tot"><td colspan="3" class="r">JUMLAH TOL : RM</td><td class="r" id="jTol">0.00</td><td></td></tr>
-</table>
-
-<table>
-  <tr><th colspan="4">MILEAGE</th></tr>
-  <tr><td>Jumlah jarak (km)</td><td class="r" id="mKm">0.0</td><td>Kadar (RM/km)</td><td class="r" id="mKadar">0.00</td></tr>
-  <tr class="tot"><td colspan="3" class="r">JUMLAH MILEAGE : RM</td><td class="r" id="jMil">0.00</td></tr>
-</table>
-
-<table>
-  <tr><th colspan="5">D : BELANJA PELBAGAI (daripada resit)</th></tr>
-  <tr><th>Tarikh</th><th>Butiran</th><th style="width:12%">Resit?</th><th style="width:14%">Jumlah (RM)</th><th style="width:4%"></th></tr>
-  <tbody id="dTbl"></tbody>
-  <tr class="tot"><td colspan="3" class="r">JUMLAH (D : KEMUDAHAN LAIN) : RM</td><td class="r" id="jD">0.00</td><td></td></tr>
-</table>
-
-<table>
-  <tr><th colspan="5">IMBASAN RESIT / BUKTI</th></tr>
-  <tr><th style="width:14%">Tarikh</th><th style="width:14%">Kategori</th><th>Kedai / Butiran</th><th style="width:14%">Jumlah (RM)</th><th style="width:22%">Fail resit</th></tr>
-  <tbody id="resitTbl"></tbody>
-</table>
-<p class="nota">Resit kategori Makan hanya bukti (A dikira ikut kadar). Parking dan tambang/belanja disalur ke bahagian C atau D. Pilih fail untuk lampirkan imej/PDF; OCR automatik belum disertakan, isi manual.</p>
-
-<table>
-  <tr><th colspan="2">RINGKASAN</th></tr>
-  <tr><td>A : Kemudahan makan minum</td><td class="r" id="sA">0.00</td></tr>
-  <tr><td>B : Kemudahan penginapan</td><td class="r" id="sB">0.00</td></tr>
-  <tr><td>C : Pengangkutan awam</td><td class="r" id="sC">0.00</td></tr>
-  <tr><td>D : Belanja pelbagai</td><td class="r" id="sD">0.00</td></tr>
-  <tr><td>Tol</td><td class="r" id="sTol">0.00</td></tr>
-  <tr><td>Mileage</td><td class="r" id="sMil">0.00</td></tr>
-  <tr class="tot"><td>JUMLAH KESELURUHAN TUNTUTAN : RM</td><td class="r" id="total">0.00</td></tr>
-</table>
-
-<table>
-  <tr><th colspan="2">PENGAKUAN</th></tr>
-  <tr><td colspan="2">Saya mengaku bahawa :<br>
-    (a) perjalanan pada tarikh-tarikh tersebut adalah benar dan telah dibuat atas urusan rasmi;<br>
-    (b) tuntutan ini dibuat mengikut kadar dan syarat seperti yang dinyatakan di bawah peraturan bertugas rasmi yang berkuat kuasa dan/atau peraturan berkursus yang berkuat kuasa;<br>
-    (c) perbelanjaan yang tidak disokong dengan resit telah sebenarnya dilakukan dan dibayar oleh saya;<br>
-    (d) perbelanjaan yang disokong dengan resit bukan atas nama saya telah sebenarnya dilakukan dan dibayar bagi pihak saya atas urusan rasmi dan tuntutan adalah berdasarkan kelayakan saya;<br>
-    (e) semua butiran yang dinyatakan di atas adalah benar dan saya bertanggungjawab terhadap semua maklumat yang dinyatakan; dan<br>
-    (f) sekiranya saya mengemukakan tuntutan palsu, saya boleh dikenakan tindakan di bawah seksyen 18, Akta Suruhanjaya Pencegahan Rasuah Malaysia 2009 [Akta 694] dan tindakan tatatertib di bawah Peraturan-Peraturan Pegawai Awam (Kelakuan dan Tatatertib) 1993 [P.U.(A) 395/1993].
-  </td></tr>
-  <tr><td style="width:50%">Tarikh: ____________<br><br>(Tandatangan)<br><br>(Nama Pemohon: <span id="namaAkuan"></span>)</td>
-      <td>PENGESAHAN<br>Tarikh: ____________<br><br>(Tandatangan)<br><br>(Nama)<br>(Jawatan)<br>b.p. Ketua Setiausaha / Pegawai Pengawal</td></tr>
-</table>
 
 <script>
   var BARIS = {
@@ -287,6 +403,25 @@
     el.setAttribute('aria-label', ['Kadar makan penuh', 'Kadar makan separuh hari', 'Kadar penginapan', 'Kadar kenderaan'][n]);
   });
   document.getElementById('bulan').setAttribute('aria-label', 'Bulan');
+
+  // Maklumat pegawai: simpan dalam pelayar ini supaya tak perlu isi semula setiap kali.
+  var PROFIL_KEY = 'wp14_pegawai';
+  var PROFIL_IDS = ['nama', 'ic', 'gaji', 'jawatan', 'gred', 'telefon', 'bank', 'akaun', 'pejabat', 'rumah', 'emel', 'kenderaan'];
+  function simpanProfil() {
+    var data = {};
+    PROFIL_IDS.forEach(function (id) { data[id] = document.getElementById(id).value; });
+    try { localStorage.setItem(PROFIL_KEY, JSON.stringify(data)); } catch (e) { /* storan penuh atau disekat */ }
+  }
+  function muatProfil() {
+    var data = null;
+    try { data = JSON.parse(localStorage.getItem(PROFIL_KEY) || 'null'); } catch (e) { data = null; }
+    if (!data) return;
+    PROFIL_IDS.forEach(function (id) { if (data[id] != null) document.getElementById(id).value = data[id]; });
+    set('namaAkuan', document.getElementById('nama').value);
+  }
+  PROFIL_IDS.forEach(function (id) { document.getElementById(id).addEventListener('input', simpanProfil); });
+  muatProfil();
+  semak();
   kira();
 </script>
 </body>
