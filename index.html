@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Borang Tuntutan Elaun Perjalanan WP1.4</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.5; margin: 16px; color: #000; background: #fff; }
+  h2, h3 { margin: 4px 0; text-align: center; }
+  .wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; margin-bottom: 8px; }
+  td, th { border: 1px solid #000; padding: 4px 6px; vertical-align: top; }
+  th { background: #eee; text-align: left; }
+  input, select, textarea { font: inherit; font-size: 16px; border: 1px solid #767676; border-radius: 3px; padding: 6px; min-height: 36px; box-sizing: border-box; width: 100%; background: #fff; }
+  input.num { text-align: right; }
+  :focus-visible { outline: 3px solid #1E40AF; outline-offset: 2px; }
+  .r { text-align: right; }
+  .tot { font-weight: bold; }
+  .auto { background: #eef6ff; }
+  .nota { font-size: 12px; color: #444; margin: 4px 0 10px; }
+  .bar { margin: 10px 0; }
+  .bar button, .btn-x { min-height: 44px; min-width: 44px; padding: 8px 14px; margin: 0 6px 6px 0; cursor: pointer; font: inherit; border: 1px solid #1E40AF; background: #fff; color: #1E3A8A; border-radius: 4px; }
+  .bar button:hover, .btn-x:hover { background: #EFF6FF; }
+  .semak { border: 2px solid #DC2626; background: #FEF2F2; color: #7F1D1D; padding: 8px; margin: 8px 0; display: none; }
+  .semak.ada { display: block; }
+  .kadar label { margin-right: 14px; display: inline-block; }
+  .kadar input { width: 100px; display: inline-block; }
+  @media (max-width: 720px) { table { display: block; overflow-x: auto; } }
+  @media print {
+    .noprint { display: none !important; }
+    input, select, textarea { border: none; background: transparent !important; padding: 0; }
+    body { margin: 8mm; }
+    tr { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bar noprint">
+  <button onclick="tambah('pergerakan')">+ Pergerakan</button>
+  <button onclick="tambah('penginapan')">+ Penginapan</button>
+  <button onclick="tambah('resit')">+ Resit / imbasan</button>
+  <button onclick="tambah('tol')">+ Tol</button>
+  <button onclick="window.print()">Cetak / PDF</button>
+  <button onclick="if(confirm('Kosongkan semua?'))location.reload()">Kosongkan</button>
+</div>
+<div id="semak" class="semak noprint" role="alert" tabindex="-1"></div>
+
+<div class="kadar noprint">
+  <label>Makan penuh (RM/hari) <input class="num" id="kMakanPenuh" value="60" oninput="kira()"></label>
+  <label>Makan separuh hari (RM) <input class="num" id="kMakanSeparuh" value="30" oninput="kira()"></label>
+  <label>Penginapan (RM/malam) <input class="num" id="kInap" value="100" oninput="kira()"></label>
+  <label>Kenderaan (RM/km) <input class="num" id="kKm" value="0" oninput="kira()"></label>
+</div>
+<br>
+
+<h3>LAMPIRAN D</h3>
+<h2>BORANG TUNTUTAN ELAUN PERJALANAN DALAM NEGERI WP1.4</h2>
+<h3>BAGI BULAN <input style="width:180px;display:inline" id="bulan" placeholder="cth: JUN 2026"></h3>
+<br>
+
+<table>
+  <tr><th colspan="4">MAKLUMAT PEGAWAI</th></tr>
+  <tr><td style="width:22%">No. Rujukan Tuntutan</td><td colspan="3"><input id="rujukan"></td></tr>
+  <tr><td>Nama</td><td colspan="3"><input id="nama" oninput="set('namaAkuan', this.value)"></td></tr>
+  <tr><td>No. Kad Pengenalan</td><td><input id="ic"></td><td style="width:18%">No. Gaji</td><td><input id="gaji"></td></tr>
+  <tr><td>Jawatan</td><td colspan="3"><input id="jawatan"></td></tr>
+  <tr><td>Gred</td><td><input id="gred"></td><td>No. Telefon</td><td><input id="telefon"></td></tr>
+  <tr><td>Nama Bank</td><td><input id="bank"></td><td>No. Akaun Bank</td><td><input id="akaun"></td></tr>
+  <tr><td>Alamat Pejabat</td><td colspan="3"><textarea id="pejabat" rows="2"></textarea></td></tr>
+  <tr><td>Alamat Rumah</td><td colspan="3"><textarea id="rumah" rows="2"></textarea></td></tr>
+  <tr><td>Emel</td><td colspan="3"><input id="emel"></td></tr>
+  <tr><td>Kenderaan (Jenis / Model / No. Pendaftaran)</td><td colspan="3"><input id="kenderaan"></td></tr>
+</table>
+
+<table>
+  <tr><th colspan="6">KENYATAAN TUNTUTAN (PERGERAKAN)</th></tr>
+  <tr><th style="width:4%">Bil.</th><th style="width:13%">Tarikh</th><th style="width:10%">Bertolak</th><th style="width:10%">Tiba</th><th>Butiran Tuntutan</th><th style="width:10%">Jarak (km)</th></tr>
+  <tbody id="pergerakan"></tbody>
+  <tr class="tot"><td colspan="5" class="r">Jumlah Jarak (km)</td><td class="r" id="jumlahKm">0.0</td></tr>
+</table>
+<p class="nota">Pergerakan yang bertolak antara 00:00 hingga 02:59 dikira sebagai hari sebelumnya (contoh: 09/06 00:00 AM = hari 08/06).</p>
+
+<table>
+  <tr><th colspan="6">A : KEMUDAHAN MAKAN MINUM (automatik)</th></tr>
+  <tr><th>Bilangan Hari Penuh</th><th>Kadar (RM)</th><th>Jumlah (RM)</th><th>Bilangan Separuh Hari</th><th>Kadar (RM)</th><th>Jumlah (RM)</th></tr>
+  <tr>
+    <td class="r auto" id="hariPenuh">0</td><td class="r" id="kPenuhTxt">60.00</td><td class="r" id="jPenuh">0.00</td>
+    <td class="r auto" id="hariSeparuh">0</td><td class="r" id="kSeparuhTxt">30.00</td><td class="r" id="jSeparuh">0.00</td>
+  </tr>
+  <tr class="tot"><td colspan="5" class="r">JUMLAH (A : KEMUDAHAN MAKAN MINUM) : RM</td><td class="r" id="jA">0.00</td></tr>
+</table>
+<p class="nota">Hari penuh = bilangan malam penginapan. Hari separuh = hari bertolak/pulang tanpa penginapan.</p>
+
+<table>
+  <tr><th colspan="5">B : KEMUDAHAN PENGINAPAN &amp; ELAUN LOJING</th></tr>
+  <tr><th style="width:14%">Tarikh Masuk</th><th style="width:14%">Tarikh Keluar</th><th>Tempat / Alamat Lojing</th><th style="width:10%">Malam</th><th style="width:14%">Jumlah (RM)</th></tr>
+  <tbody id="penginapan"></tbody>
+  <tr class="tot"><td colspan="3" class="r">Jumlah Malam (automatik)</td><td class="r auto" id="malamTot">0</td><td class="r" id="jB">0.00</td></tr>
+</table>
+
+<table>
+  <tr><th colspan="5">C : TAMBANG PENGANGKUTAN AWAM (daripada resit)</th></tr>
+  <tr><th>Tarikh</th><th>Butiran</th><th style="width:12%">Resit?</th><th style="width:14%">Jumlah (RM)</th><th style="width:4%"></th></tr>
+  <tbody id="cTbl"></tbody>
+  <tr class="tot"><td colspan="3" class="r">JUMLAH (C : KEMUDAHAN PENGANGKUTAN) : RM</td><td class="r" id="jC">0.00</td><td></td></tr>
+</table>
+
+<table>
+  <tr><th colspan="5">TOL</th></tr>
+  <tr><th style="width:14%">Tarikh</th><th>Plaza / Laluan</th><th style="width:12%">Resit?</th><th style="width:14%">Jumlah (RM)</th><th style="width:4%"></th></tr>
+  <tbody id="tol"></tbody>
+  <tr class="tot"><td colspan="3" class="r">JUMLAH TOL : RM</td><td class="r" id="jTol">0.00</td><td></td></tr>
+</table>
+
+<table>
+  <tr><th colspan="4">MILEAGE</th></tr>
+  <tr><td>Jumlah jarak (km)</td><td class="r" id="mKm">0.0</td><td>Kadar (RM/km)</td><td class="r" id="mKadar">0.00</td></tr>
+  <tr class="tot"><td colspan="3" class="r">JUMLAH MILEAGE : RM</td><td class="r" id="jMil">0.00</td></tr>
+</table>
+
+<table>
+  <tr><th colspan="5">D : BELANJA PELBAGAI (daripada resit)</th></tr>
+  <tr><th>Tarikh</th><th>Butiran</th><th style="width:12%">Resit?</th><th style="width:14%">Jumlah (RM)</th><th style="width:4%"></th></tr>
+  <tbody id="dTbl"></tbody>
+  <tr class="tot"><td colspan="3" class="r">JUMLAH (D : KEMUDAHAN LAIN) : RM</td><td class="r" id="jD">0.00</td><td></td></tr>
+</table>
+
+<table>
+  <tr><th colspan="5">IMBASAN RESIT / BUKTI</th></tr>
+  <tr><th style="width:14%">Tarikh</th><th style="width:14%">Kategori</th><th>Kedai / Butiran</th><th style="width:14%">Jumlah (RM)</th><th style="width:22%">Fail resit</th></tr>
+  <tbody id="resitTbl"></tbody>
+</table>
+<p class="nota">Resit kategori Makan hanya bukti (A dikira ikut kadar). Parking dan tambang/belanja disalur ke bahagian C atau D. Pilih fail untuk lampirkan imej/PDF; OCR automatik belum disertakan, isi manual.</p>
+
+<table>
+  <tr><th colspan="2">RINGKASAN</th></tr>
+  <tr><td>A : Kemudahan makan minum</td><td class="r" id="sA">0.00</td></tr>
+  <tr><td>B : Kemudahan penginapan</td><td class="r" id="sB">0.00</td></tr>
+  <tr><td>C : Pengangkutan awam</td><td class="r" id="sC">0.00</td></tr>
+  <tr><td>D : Belanja pelbagai</td><td class="r" id="sD">0.00</td></tr>
+  <tr><td>Tol</td><td class="r" id="sTol">0.00</td></tr>
+  <tr><td>Mileage</td><td class="r" id="sMil">0.00</td></tr>
+  <tr class="tot"><td>JUMLAH KESELURUHAN TUNTUTAN : RM</td><td class="r" id="total">0.00</td></tr>
+</table>
+
+<table>
+  <tr><th colspan="2">PENGAKUAN</th></tr>
+  <tr><td colspan="2">Saya mengaku bahawa :<br>
+    (a) perjalanan pada tarikh-tarikh tersebut adalah benar dan telah dibuat atas urusan rasmi;<br>
+    (b) tuntutan ini dibuat mengikut kadar dan syarat seperti yang dinyatakan di bawah peraturan bertugas rasmi yang berkuat kuasa dan/atau peraturan berkursus yang berkuat kuasa;<br>
+    (c) perbelanjaan yang tidak disokong dengan resit telah sebenarnya dilakukan dan dibayar oleh saya;<br>
+    (d) perbelanjaan yang disokong dengan resit bukan atas nama saya telah sebenarnya dilakukan dan dibayar bagi pihak saya atas urusan rasmi dan tuntutan adalah berdasarkan kelayakan saya;<br>
+    (e) semua butiran yang dinyatakan di atas adalah benar dan saya bertanggungjawab terhadap semua maklumat yang dinyatakan; dan<br>
+    (f) sekiranya saya mengemukakan tuntutan palsu, saya boleh dikenakan tindakan di bawah seksyen 18, Akta Suruhanjaya Pencegahan Rasuah Malaysia 2009 [Akta 694] dan tindakan tatatertib di bawah Peraturan-Peraturan Pegawai Awam (Kelakuan dan Tatatertib) 1993 [P.U.(A) 395/1993].
+  </td></tr>
+  <tr><td style="width:50%">Tarikh: ____________<br><br>(Tandatangan)<br><br>(Nama Pemohon: <span id="namaAkuan"></span>)</td>
+      <td>PENGESAHAN<br>Tarikh: ____________<br><br>(Tandatangan)<br><br>(Nama)<br>(Jawatan)<br>b.p. Ketua Setiausaha / Pegawai Pengawal</td></tr>
+</table>
+
+<script>
+  var BARIS = {
+    pergerakan: '<td class="r b"></td><td><input type="date"></td><td><input type="time" value="" oninput="kira()"></td><td><input type="time" oninput="kira()"></td><td><textarea rows="2" placeholder="Dari X ke Y"></textarea></td><td><input class="num" type="number" min="0" step="0.1" value="0" oninput="kira()"></td>',
+    penginapan: '<td><input type="date" oninput="kira()"></td><td><input type="date" oninput="kira()"></td><td><input placeholder="Alamat lojing"></td><td class="r malam">0</td><td class="r jumlah">0.00</td>',
+    resit: '<td><input type="date"></td><td><select onchange="kira()"><option value="tambang">Tambang awam (C)</option><option value="parking">Parking (D)</option><option value="belanja">Belanja pelbagai (D)</option><option value="makan">Makan (bukti)</option><option value="hotel">Hotel (bukti)</option></select></td><td><input placeholder="Kedai / butiran"></td><td><input class="num" type="number" min="0" step="0.01" value="0" oninput="kira()"></td><td><input type="file" accept="image/*,application/pdf"></td>',
+    tol: '<td><input type="date"></td><td><input placeholder="Plaza tol"></td><td><select onchange="kira()"><option>Dengan resit</option><option>Tanpa resit</option></select></td><td><input class="num" type="number" min="0" step="0.01" value="0" oninput="kira()"></td>'
+  };
+  var TBODY = { pergerakan: 'pergerakan', penginapan: 'penginapan', resit: 'resitTbl', tol: 'tol' };
+
+  function tambah(jenis) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = BARIS[jenis] + '<td class="noprint"><button class="btn-x" aria-label="Padam baris" onclick="this.closest(\'tr\').remove();kira()">X</button></td>';
+    document.getElementById(TBODY[jenis]).appendChild(tr);
+    labelkan(tr, LABEL[jenis]);
+    kira();
+  }
+
+  // Setiap medan mesti ada label untuk pembaca skrin: guna teks sel di sebelah kiri (atau tajuk lajur).
+  var LABEL = {
+    pergerakan: ['Tarikh', 'Masa bertolak', 'Masa tiba', 'Butiran tuntutan', 'Jarak (km)'],
+    penginapan: ['Tarikh masuk', 'Tarikh keluar', 'Alamat lojing'],
+    resit: ['Tarikh', 'Kategori', 'Kedai / butiran', 'Jumlah (RM)', 'Fail resit'],
+    tol: ['Tarikh', 'Plaza / laluan', 'Resit', 'Jumlah (RM)']
+  };
+  function labelkan(scope, senarai) {
+    var i = 0;
+    scope.querySelectorAll('input, select, textarea').forEach(function (el) {
+      if (el.hasAttribute('aria-label')) { i++; return; }
+      if (senarai) {
+        el.setAttribute('aria-label', senarai[i] || 'Medan');
+      } else {
+        var td = el.closest('td'), prev = td && td.previousElementSibling;
+        el.setAttribute('aria-label', (prev && prev.textContent.trim()) || 'Medan');
+      }
+      i++;
+    });
+  }
+
+  // Semakan ringkas sebelum cetak: medan wajib dan tarikh.
+  function semak() {
+    var kosong = [];
+    if (!document.getElementById('nama').value.trim()) kosong.push('Nama');
+    if (!document.getElementById('ic').value.trim()) kosong.push('No. Kad Pengenalan');
+    if (!document.getElementById('bulan').value.trim()) kosong.push('Bulan');
+    var tanpaTarikh = 0;
+    document.querySelectorAll('#pergerakan tr').forEach(function (tr) {
+      if (!tr.querySelector('input[type=date]').value) tanpaTarikh++;
+    });
+    if (tanpaTarikh) kosong.push(tanpaTarikh + ' pergerakan tanpa tarikh');
+    var box = document.getElementById('semak');
+    if (kosong.length) {
+      box.textContent = 'Belum lengkap: ' + kosong.join('; ') + '.';
+      box.classList.add('ada');
+    } else {
+      box.textContent = '';
+      box.classList.remove('ada');
+    }
+  }
+
+  function num(v) { var n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? 0 : n; }
+  function rm(n) { return n.toFixed(2); }
+  function val(id) { return num(document.getElementById(id).value); }
+  function set(id, t) { document.getElementById(id).textContent = t; }
+  function hari(s) { var d = new Date(s + 'T00:00:00'); return isNaN(d) ? null : d; }
+  function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+
+  // Hari sebenar pergerakan: bertolak 00:00-02:59 dikira hari sebelumnya.
+  function hariPergerakan(tr) {
+    var t = tr.querySelectorAll('input'), tarikh = t[0].value, masa = t[1].value;
+    if (!tarikh) return null;
+    var d = hari(tarikh);
+    if (masa && masa < '03:00') d.setDate(d.getDate() - 1);
+    return ymd(d);
+  }
+
+  function kira() {
+    // Pergerakan: jarak dan hari perjalanan
+    var km = 0, hariTrip = {};
+    document.querySelectorAll('#pergerakan tr').forEach(function (tr) {
+      var kmI = tr.querySelector('input[type=number]'); if (kmI) km += num(kmI.value);
+      var h = hariPergerakan(tr); if (h) hariTrip[h] = true;
+    });
+
+    // Penginapan: malam automatik
+    var malam = {}, malamTot = 0;
+    document.querySelectorAll('#penginapan tr').forEach(function (tr) {
+      var t = tr.querySelectorAll('input[type=date]'), masuk = hari(t[0].value), keluar = hari(t[1].value), n = 0;
+      if (masuk && keluar && keluar > masuk) {
+        n = Math.round((keluar - masuk) / 864e5);
+        for (var d = new Date(masuk); d < keluar; d.setDate(d.getDate() + 1)) malam[ymd(d)] = true;
+      }
+      tr.querySelector('.malam').textContent = n;
+      tr.querySelector('.jumlah').textContent = rm(n * val('kInap'));
+    });
+    malamTot = Object.keys(malam).length;
+
+    // A: hari penuh = malam; hari separuh = hari perjalanan tanpa malam
+    var penuh = malamTot, separuh = 0;
+    Object.keys(hariTrip).forEach(function (h) { if (!malam[h]) separuh++; });
+    var kP = val('kMakanPenuh'), kS = val('kMakanSeparuh'), jP = penuh * kP, jS = separuh * kS, A = jP + jS;
+
+    // Resit: C, D dan bukti
+    var C = 0, D = 0;
+    document.querySelectorAll('#resitTbl tr').forEach(function (tr) {
+      var kat = tr.querySelector('select').value, j = num(tr.querySelector('input[type=number]').value);
+      if (kat === 'tambang') C += j; else if (kat === 'parking' || kat === 'belanja') D += j;
+    });
+    var tolJ = 0;
+    document.querySelectorAll('#tol tr').forEach(function (tr) { tolJ += num(tr.querySelector('input[type=number]').value); });
+
+    var kK = val('kKm'), mil = km * kK, B = malamTot * val('kInap');
+
+    set('hariPenuh', penuh); set('hariSeparuh', separuh);
+    set('kPenuhTxt', rm(kP)); set('kSeparuhTxt', rm(kS));
+    set('jPenuh', rm(jP)); set('jSeparuh', rm(jS)); set('jA', rm(A));
+    set('malamTot', malamTot); set('jB', rm(B));
+    set('jC', rm(C)); set('jD', rm(D)); set('jTol', rm(tolJ));
+    set('jumlahKm', km.toFixed(1)); set('mKm', km.toFixed(1)); set('mKadar', rm(kK)); set('jMil', rm(mil));
+    set('sA', rm(A)); set('sB', rm(B)); set('sC', rm(C)); set('sD', rm(D)); set('sTol', rm(tolJ)); set('sMil', rm(mil));
+    set('total', rm(A + B + C + D + tolJ + mil));
+    semak();
+  }
+
+  // Label untuk medan statik dalam jadual maklumat
+  document.querySelectorAll('table').forEach(function (t) { labelkan(t); });
+  document.querySelector('.kadar').querySelectorAll('input').forEach(function (el, n) {
+    el.setAttribute('aria-label', ['Kadar makan penuh', 'Kadar makan separuh hari', 'Kadar penginapan', 'Kadar kenderaan'][n]);
+  });
+  document.getElementById('bulan').setAttribute('aria-label', 'Bulan');
+  kira();
+</script>
+</body>
+</html>
